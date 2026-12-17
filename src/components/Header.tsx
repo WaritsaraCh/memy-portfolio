@@ -1,96 +1,116 @@
-import React, { useEffect, useState } from 'react';
-import { MenuIcon, XIcon } from 'lucide-react';
-const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+import React, { useEffect, useState } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PROFILE } from "@/data/portfolio";
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+const NAV_LINKS = [
+  { href: "#about", label: "About" },
+  { href: "#projects", label: "Projects" },
+  { href: "#experience", label: "Experience" },
+  { href: "#skills", label: "Skills" },
+  { href: "#education", label: "Education" },
+  { href: "#contact", label: "Contact" },
+];
+
+const Header: React.FC = () => {
+  const [isDark, setIsDark] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-
-      const sections = ['home', 'about', 'skills', 'projects', 'experience', 'contact'];
-      let current = '';
-
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          // Adjust threshold based on header height
-          if (rect.top <= 120 && rect.bottom >= 120) {
-            current = section;
-          }
-        }
-      }
-      if (current) {
-        setActiveSection(current);
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-    // Trigger once on mount
-    handleScroll();
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    const stored = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+    const shouldDark = stored ? stored === "dark" : prefersDark;
+    setIsDark(shouldDark);
+    document.documentElement.classList.toggle("dark", shouldDark);
   }, []);
 
-  const navLinks = [{
-    name: 'Home',
-    href: '#home'
-  }, {
-    name: 'Skills',
-    href: '#skills'
-  }, {
-    name: 'Projects',
-    href: '#projects'
-  }, {
-    name: 'Experience',
-    href: '#experience'
-  }, {
-    name: 'Contact',
-    href: '#contact'
-  }]; // Removed 'About' since it is currently commented out
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
+  };
 
-  return <header className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-md py-4' : 'bg-white/80 backdrop-blur-sm md:bg-transparent py-4 md:py-6'}`}>
-      <div className="container mx-auto px-6 flex justify-between items-center">
-        <a href="#home" className="text-xl font-bold text-gray-800">
-          <span className="text-blue-600">Waritsara</span>portfolio
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur-md">
+      <div className="container flex h-16 items-center justify-between">
+        <a
+          href="#top"
+          className="text-lg font-bold tracking-tight text-foreground transition-colors hover:text-foreground/90"
+        >
+          {PROFILE.brand}
+          <span className="text-primary">.</span>
         </a>
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex space-x-8">
-          {navLinks.map(link => {
-            const isActive = activeSection === link.href.substring(1);
-            return (
-              <a key={link.name} href={link.href} className={`transition-colors font-medium ${isActive ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}>
-                {link.name}
-              </a>
-            );
-          })}
+
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-6 md:flex"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
-        {/* Mobile Menu Button */}
-        <button className="md:hidden text-gray-600 focus:outline-none" onClick={toggleMenu}>
-          {isMenuOpen ? <XIcon size={24} /> : <MenuIcon size={24} />}
-        </button>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <Moon className="h-4 w-4 text-muted-foreground" />
+            )}
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </Button>
+        </div>
       </div>
-      {/* Mobile Menu */}
-      {isMenuOpen && <div className="md:hidden bg-white w-full shadow-lg absolute top-full left-0">
-          <div className="container mx-auto px-6 py-4">
-            <nav className="flex flex-col space-y-4">
-              {navLinks.map(link => {
-                const isActive = activeSection === link.href.substring(1);
-                return (
-                  <a key={link.name} href={link.href} className={`transition-colors py-2 font-medium ${isActive ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`} onClick={() => setIsMenuOpen(false)}>
-                    {link.name}
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-        </div>}
-    </header>;
+
+      {mobileOpen && (
+        <div className="border-t border-border bg-background md:hidden">
+          <nav
+            aria-label="Mobile navigation"
+            className="container flex flex-col gap-1 py-3"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
+    </header>
+  );
 };
+
 export default Header;

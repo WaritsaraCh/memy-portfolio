@@ -1,134 +1,72 @@
 import React from "react";
 import {
-  CodeIcon,
-  DatabaseIcon,
-  ServerIcon,
-  LayoutIcon,
-  SettingsIcon,
-  BrainIcon,
+  Brain,
+  CheckSquare,
+  Database,
+  Layout,
+  Server,
+  Wrench,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SKILL_GROUPS } from "@/data/portfolio";
 
-const SkillsSection = () => {
-  const frontendSkills = [
-    "React",
-    "Next.js",
-    "Angular",
-    "TypeScript",
-    "JavaScript",
-    "HTML5",
-    "CSS3",
-    "Tailwind CSS",
-  ];
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  frontend: Layout,
+  backend: Server,
+  databases: Database,
+  testing: CheckSquare,
+  ai: Brain,
+  devops: Wrench,
+};
 
-  const backendSkills = [
-    "Python",
-    "Node.js",
-    ".NET",
-    "Flask",
-    "Django",
-    "ASP.NET",
-    "REST API",
-    "Firebase",
-  ];
-
-  const machineLearningSkills = [
-    "LangChain",
-    "HuggingFace",
-    "InsightFace",
-    "scikit-learn",
-    "TensorFlow",
-    "Keras",
-  ];
-
-  const domainKnowledge = [
-    "OCR",
-    "NLP",
-    "Face Recognition",
-    "Retrieval-Augmented Generation (RAG)",
-    "Prompt Engineering",
-  ];
-
-
-  const toolsAndDevOps = [
-    "Git",
-    "Docker",
-    "PostgreSQL",
-    "VS Code",
-    "Postman",
-  ];
-
-  const otherSkills = [
-    "Performance Optimization",
-    "Agile/Scrum",
-    "UI/UX Design Basics",
-    "Problem Solving"
-  ];
-
-  const skillCard = (title: string, icon: React.ReactNode, skills: string[]) => (
-    <div className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow">
-      <div className="flex items-center mb-6">
-        <div className="p-3 bg-blue-100 rounded-lg mr-4">{icon}</div>
-        <h3 className="text-xl font-semibold text-gray-800">{title}</h3>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {skills.map((skill) => (
-          <span
-            key={skill}
-            className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium"
-          >
-            {skill}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-
+const SkillsSection: React.FC = () => {
   return (
-    <section id="skills" className="py-20 bg-gray-50">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-            My Skills
+    <section id="skills" className="border-b border-border py-16 md:py-24">
+      <div className="container">
+        <div className="mb-10 space-y-2">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+            Skills
+          </p>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            Technical Skills
           </h2>
-          <div className="w-24 h-1 bg-blue-600 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Here are the core technologies and areas I've focused on in
-            development and AI engineering.
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+            Core full-stack, API, database, testing, and applied AI technologies
+            used in production and open-source projects.
           </p>
         </div>
 
-        {/* Skill Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {skillCard(
-            "Frontend Development",
-            <LayoutIcon size={24} className="text-blue-600" />,
-            frontendSkills
-          )}
-          {skillCard(
-            "Backend Development",
-            <ServerIcon size={24} className="text-blue-600" />,
-            backendSkills
-          )}
-          {skillCard(
-            "Machine Learning & AI",
-            <BrainIcon size={24} className="text-blue-600" />,
-            machineLearningSkills
-          )}
-          {skillCard(
-            "Domain Knowledge",
-            <CodeIcon size={24} className="text-blue-600" />,
-            domainKnowledge
-          )}
-          {skillCard(
-            "Tools & DevOps",
-            <DatabaseIcon size={24} className="text-blue-600" />,
-            toolsAndDevOps
-          )}
-          {skillCard(
-            "Other Skills",
-            <SettingsIcon size={24} className="text-blue-600" />,
-            otherSkills
-          )}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SKILL_GROUPS.map((group) => {
+            const Icon = ICON_MAP[group.id] || Layout;
+            return (
+              <Card
+                key={group.id}
+                className="transition-colors hover:border-primary/40"
+              >
+                <CardHeader className="flex-row items-center gap-3 space-y-0 pb-4">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-primary/20 bg-accent text-primary">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <CardTitle className="text-base">{group.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.skills.map((skill) => (
+                      <Badge
+                        key={skill}
+                        variant="secondary"
+                        className="font-mono text-xs"
+                      >
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>

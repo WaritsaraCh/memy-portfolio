@@ -1,47 +1,108 @@
-import React from 'react';
-import { MailIcon, MapPinIcon, GithubIcon, LinkedinIcon } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  Check,
+  Copy,
+  FileText,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { PROFILE } from "@/data/portfolio";
 
-const ContactSection = () => {
+const ContactSection: React.FC = () => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
+
   return (
-    <section id="contact" className="py-20 bg-white">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-            Get In Touch
-          </h2>
-          <div className="w-24 h-1 bg-blue-600 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            I'm currently looking for new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!
-          </p>
-        </div>
+    <section id="contact" className="py-16 md:py-24">
+      <div className="container">
+        <Card className="overflow-hidden border-primary/25 bg-card">
+          <CardContent className="px-6 py-12 text-center sm:px-12 md:py-16">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+              Contact
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Let&apos;s Discuss How I Can Contribute to Your Team
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              I&apos;m actively seeking Junior Full-Stack Developer and Backend
+              Engineer roles. Reach out directly via email or LinkedIn — I
+              respond promptly.
+            </p>
 
-        <div className="max-w-3xl mx-auto bg-gray-50 rounded-xl p-8 shadow-sm border border-gray-100 text-center">
-          <div className="inline-flex items-center justify-center p-4 bg-blue-100 text-blue-600 rounded-full mb-6">
-            <MailIcon size={32} />
-          </div>
-          <h3 className="text-2xl font-bold text-gray-800 mb-2">Let's work together</h3>
-          <p className="text-gray-600 mb-8">
-            Feel free to reach out for collaborations or just a friendly chat.
-          </p>
-          <a
-            href="mailto:waritsara.ch@example.com"
-            className="inline-flex items-center justify-center px-8 py-4 text-base font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 transition-colors"
-          >
-            Say Hello
-          </a>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg">
+                <a href={`mailto:${PROFILE.email}`}>
+                  <Mail className="h-4 w-4" />
+                  {PROFILE.email}
+                </a>
+              </Button>
 
-          <div className="mt-12 pt-8 border-t border-gray-200 flex flex-col md:flex-row items-center justify-center gap-6">
-            <a href="https://github.com/WaritsaraCh" target="_blank" rel="noopener noreferrer" className="flex items-center text-gray-600 hover:text-blue-600 transition-colors">
-              <GithubIcon size={20} className="mr-2" /> github.com/WaritsaraCh
-            </a>
-            <a href="https://www.linkedin.com/in/waritsara-chaiyamong-277101373/" target="_blank" rel="noopener noreferrer" className="flex items-center text-gray-600 hover:text-blue-600 transition-colors">
-              <LinkedinIcon size={20} className="mr-2" /> LinkedIn Profile
-            </a>
-            <div className="flex items-center text-gray-600">
-              <MapPinIcon size={20} className="mr-2" /> Mahasarakham, Thailand
+              <Button variant="outline" size="lg" onClick={handleCopyEmail}>
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-primary" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    Copy Email
+                  </>
+                )}
+              </Button>
+
+              <Button asChild variant="secondary" size="lg">
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Linkedin className="h-4 w-4" />
+                  LinkedIn
+                </a>
+              </Button>
+
+              <Button asChild variant="secondary" size="lg">
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Github className="h-4 w-4" />
+                  GitHub
+                </a>
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => window.print()}
+                className="print:hidden"
+              >
+                <FileText className="h-4 w-4" />
+                Save Resume PDF
+              </Button>
             </div>
-          </div>
-        </div>
+
+            <div className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 text-primary" />
+              <span>{PROFILE.location}</span>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );

@@ -1,13 +1,206 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@layer base {
+  :root {
+    /* Gray (Zinc) Key + Emerald Green Highlight — shadcn/ui tokens */
+    --background: 240 5% 97%;
+    --foreground: 240 10% 8%;
 
-html {
-  scroll-behavior: smooth;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 8%;
+
+    /* Emerald-600 highlight */
+    --primary: 158 64% 36%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 5% 92%;
+    --secondary-foreground: 240 6% 18%;
+
+    --muted: 240 5% 93%;
+    --muted-foreground: 240 4% 42%;
+
+    /* Subtle green-tinted accent surface */
+    --accent: 152 55% 94%;
+    --accent-foreground: 158 68% 24%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 6% 87%;
+    --input: 240 6% 87%;
+    --ring: 158 64% 36%;
+
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    /* Deep Zinc Gray Key + Emerald-500 Highlight */
+    --background: 240 10% 6%;
+    --foreground: 240 5% 94%;
+
+    --card: 240 8% 9%;
+    --card-foreground: 240 5% 94%;
+
+    --popover: 240 8% 9%;
+    --popover-foreground: 240 5% 94%;
+
+    /* Emerald-500 highlight for dark mode contrast */
+    --primary: 158 64% 46%;
+    --primary-foreground: 240 10% 6%;
+
+    --secondary: 240 6% 15%;
+    --secondary-foreground: 240 5% 92%;
+
+    --muted: 240 6% 14%;
+    --muted-foreground: 240 5% 64%;
+
+    --accent: 158 38% 15%;
+    --accent-foreground: 152 72% 68%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 5% 18%;
+    --input: 240 5% 18%;
+    --ring: 158 64% 46%;
+  }
 }
 
-:root {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-foreground;
+  }
+}
+
+@keyframes webbot-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes webbot-breathe {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(1.2px);
+  }
+}
+
+@keyframes webbot-leg-a {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes webbot-leg-b {
+  0%, 100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes webbot-hop {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  35% {
+    transform: translateY(-10px) scale(1.04);
+  }
+  65% {
+    transform: translateY(0px) scale(0.97);
+  }
+}
+
+@keyframes webbot-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 4px) scale(0.75);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(7px, -12px) scale(1.1);
+  }
+}
+
+.webbot-bob {
+  animation: webbot-bob 0.42s ease-in-out infinite;
+}
+
+.webbot-bob-fast {
+  animation: webbot-bob 0.24s ease-in-out infinite;
+}
+
+.webbot-breathe {
+  animation: webbot-breathe 2.4s ease-in-out infinite;
+}
+
+.webbot-leg-left {
+  animation: webbot-leg-a 0.42s ease-in-out infinite;
+}
+
+.webbot-leg-right {
+  animation: webbot-leg-b 0.42s ease-in-out infinite;
+}
+
+.webbot-leg-left-fast {
+  animation: webbot-leg-a 0.24s ease-in-out infinite;
+}
+
+.webbot-leg-right-fast {
+  animation: webbot-leg-b 0.24s ease-in-out infinite;
+}
+
+.webbot-hop {
+  animation: webbot-hop 0.55s ease-in-out 2;
+}
+
+.webbot-zzz {
+  animation: webbot-zzz 1.8s ease-out infinite;
+}
+
+.webbot-zzz-delay {
+  animation: webbot-zzz 1.8s ease-out 0.75s infinite;
+}
+
+@keyframes webbot-dangle {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+.webbot-dangle-left {
+  animation: webbot-dangle 0.35s ease-in-out infinite;
+}
+
+.webbot-dangle-right {
+  animation: webbot-dangle 0.35s ease-in-out 0.17s infinite;
 }
