@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import Footer from "@/components/Footer";
 import WebBot from "@/components/WebBot";
-import SnowOverlay from "@/components/SnowOverlay";
+import SnowOverlay, {
+  loadSnowConfig,
+  saveSnowConfig,
+  SnowControlButton,
+} from "@/components/SnowOverlay";
 import AboutSection from "@/sections/about";
 import ProjectsSection from "@/sections/projects";
 import ExperienceSection from "@/sections/experience";
@@ -12,9 +16,23 @@ import EducationSection from "@/sections/education";
 import ContactSection from "@/sections/contact";
 
 export function App() {
+  const [snowConfig, setSnowConfig] = useState(() => loadSnowConfig());
+
+  const handleSnowConfigChange = (next) => {
+    setSnowConfig(next);
+    saveSnowConfig(next);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
+      <Header
+        snowControl={
+          <SnowControlButton
+            config={snowConfig}
+            onChange={handleSnowConfigChange}
+          />
+        }
+      />
       <main>
         <HeroSection />
         <AboutSection />
@@ -25,7 +43,7 @@ export function App() {
         <ContactSection />
       </main>
       <Footer />
-      <SnowOverlay />
+      <SnowOverlay config={snowConfig} />
       <WebBot />
     </div>
   );

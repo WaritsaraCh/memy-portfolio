@@ -12,7 +12,11 @@ const NAV_LINKS = [
   { href: "#contact", label: "Contact" },
 ];
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  snowControl?: React.ReactNode;
+}
+
+const Header: React.FC<HeaderProps> = ({ snowControl }) => {
   const [isDark, setIsDark] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -60,6 +64,8 @@ const Header: React.FC = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          {snowControl}
+
           <Button
             variant="ghost"
             size="icon"
