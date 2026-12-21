@@ -271,10 +271,6 @@ const WebBot: React.FC = () => {
   useEffect(() => {
     if (!visible) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
     const bounds = getViewportBounds();
     posRef.current = {
       x: clamp(bounds.maxX - 48, bounds.minX, bounds.maxX),
@@ -283,12 +279,6 @@ const WebBot: React.FC = () => {
     targetRef.current = { ...posRef.current };
 
     applyTransform();
-
-    if (prefersReducedMotion) {
-      stateRef.current = "idle";
-      setBotState("idle");
-      return;
-    }
 
     const setNextState = (next: BotState) => {
       if (stateRef.current !== next) {
