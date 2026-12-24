@@ -2,18 +2,22 @@ import React from "react";
 import { Calendar, GraduationCap, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EDUCATION } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
+import { getPortfolioContent } from "@/data/portfolio";
 
 const EducationSection: React.FC = () => {
+  const { lang } = useLanguage();
+  const { ui, education } = getPortfolioContent(lang);
+
   return (
     <section id="education" className="border-b border-border py-16 md:py-24">
       <div className="container">
         <div className="mb-10 space-y-2">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-            Education
+            {ui.education.eyebrow}
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Academic Background
+            {ui.education.heading}
           </h2>
         </div>
 
@@ -25,14 +29,14 @@ const EducationSection: React.FC = () => {
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl">{EDUCATION.degree}</CardTitle>
+                  <CardTitle className="text-xl">{education.degree}</CardTitle>
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span className="font-medium text-foreground">
-                      {EDUCATION.institution}
+                      {education.institution}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5" />
-                      {EDUCATION.location}
+                      {education.location}
                     </span>
                   </div>
                 </div>
@@ -40,13 +44,13 @@ const EducationSection: React.FC = () => {
 
               <Badge variant="accent" className="w-fit font-mono text-xs">
                 <Calendar className="h-3 w-3" />
-                {EDUCATION.period}
+                {education.period}
               </Badge>
             </div>
           </CardHeader>
           <CardContent>
             <p className="text-sm leading-relaxed text-muted-foreground sm:pl-[52px]">
-              {EDUCATION.focus}
+              {education.focus}
             </p>
           </CardContent>
         </Card>

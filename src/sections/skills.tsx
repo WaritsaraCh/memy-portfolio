@@ -4,12 +4,14 @@ import {
   CheckSquare,
   Database,
   Layout,
+  ScanFace,
   Server,
   Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { SKILL_GROUPS } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
+import { getPortfolioContent } from "@/data/portfolio";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   frontend: Layout,
@@ -17,28 +19,31 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   databases: Database,
   testing: CheckSquare,
   ai: Brain,
+  cv: ScanFace,
   devops: Wrench,
 };
 
 const SkillsSection: React.FC = () => {
+  const { lang } = useLanguage();
+  const { ui, skillGroups } = getPortfolioContent(lang);
+
   return (
     <section id="skills" className="border-b border-border py-16 md:py-24">
       <div className="container">
         <div className="mb-10 space-y-2">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-            Skills
+            {ui.skills.eyebrow}
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Technical Skills
+            {ui.skills.heading}
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Core full-stack, API, database, testing, and applied AI technologies
-            used in production and open-source projects.
+            {ui.skills.description}
           </p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SKILL_GROUPS.map((group) => {
+          {skillGroups.map((group) => {
             const Icon = ICON_MAP[group.id] || Layout;
             return (
               <Card

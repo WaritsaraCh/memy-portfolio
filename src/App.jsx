@@ -8,6 +8,7 @@ import SnowOverlay, {
   saveSnowConfig,
   SnowControlButton,
 } from "@/components/SnowOverlay";
+import { LanguageProvider } from "@/context/LanguageContext";
 import AboutSection from "@/sections/about";
 import ProjectsSection from "@/sections/projects";
 import ExperienceSection from "@/sections/experience";
@@ -24,27 +25,29 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header
-        snowControl={
-          <SnowControlButton
-            config={snowConfig}
-            onChange={handleSnowConfigChange}
-          />
-        }
-      />
-      <main>
-        <HeroSection />
-        <AboutSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <SkillsSection />
-        <EducationSection />
-        <ContactSection />
-      </main>
-      <Footer />
-      <SnowOverlay config={snowConfig} />
-      <WebBot />
-    </div>
+    <LanguageProvider>
+      <div className="min-h-screen bg-background text-foreground">
+        <Header
+          snowControl={
+            <SnowControlButton
+              config={snowConfig}
+              onChange={handleSnowConfigChange}
+            />
+          }
+        />
+        <main>
+          <HeroSection />
+          <AboutSection />
+          <ProjectsSection />
+          <ExperienceSection />
+          <SkillsSection />
+          <EducationSection />
+          <ContactSection />
+        </main>
+        <Footer />
+        <SnowOverlay config={snowConfig} />
+        <WebBot />
+      </div>
+    </LanguageProvider>
   );
 }

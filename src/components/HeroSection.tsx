@@ -11,19 +11,22 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PROFILE } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
+import { getPortfolioContent } from "@/data/portfolio";
 import profilePhoto from "@/assets/profile2.jpg";
 
 const HeroSection: React.FC = () => {
+  const { lang } = useLanguage();
+  const { ui, profile } = getPortfolioContent(lang);
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
+      await navigator.clipboard.writeText(profile.email);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
+      window.location.href = `mailto:${profile.email}`;
     }
   };
 
@@ -51,29 +54,29 @@ const HeroSection: React.FC = () => {
               className="rounded-full px-3.5 py-1 text-xs"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              {PROFILE.availability}
+              {profile.availability}
             </Badge>
 
             <div className="space-y-3">
               <p className="font-mono text-sm font-medium uppercase tracking-widest text-primary">
-                {PROFILE.role}
+                {profile.role}
               </p>
-              <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-                Hi, I&apos;m{" "}
-                <span className="text-primary">{PROFILE.brand}</span>{" "}
-                Chaiyamong.
+              <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[54px] lg:leading-[1.1]">
+                {ui.hero.greeting}{" "}
+                <span className="text-primary">{profile.brand}</span>{" "}
+                {profile.lastName}
               </h1>
             </div>
 
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {PROFILE.tagline}
+              {profile.tagline}
             </p>
 
             {/* Primary Recruiter Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button asChild size="lg">
                 <a href="#projects">
-                  View Case Studies
+                  {ui.hero.viewCaseStudies}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
@@ -85,7 +88,7 @@ const HeroSection: React.FC = () => {
                 className="print:hidden"
               >
                 <FileText className="h-4 w-4" />
-                Save / Print Resume
+                {ui.hero.saveResume}
               </Button>
 
               <Button
@@ -97,12 +100,12 @@ const HeroSection: React.FC = () => {
                 {copied ? (
                   <>
                     <Check className="h-4 w-4 text-primary" />
-                    Email Copied
+                    {ui.hero.emailCopied}
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    Copy Email
+                    {ui.hero.copyEmail}
                   </>
                 )}
               </Button>
@@ -111,7 +114,7 @@ const HeroSection: React.FC = () => {
             {/* Secondary Social Links */}
             <div className="flex flex-wrap items-center gap-4 pt-1 text-sm text-muted-foreground">
               <a
-                href={PROFILE.github}
+                href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
@@ -121,7 +124,7 @@ const HeroSection: React.FC = () => {
               </a>
               <span className="text-border">·</span>
               <a
-                href={PROFILE.linkedin}
+                href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
@@ -133,7 +136,7 @@ const HeroSection: React.FC = () => {
 
             {/* Recruiter Quick Facts */}
             <div className="grid gap-3 border-t border-border pt-5 sm:grid-cols-3">
-              {PROFILE.quickFacts.map((fact) => (
+              {profile.quickFacts.map((fact) => (
                 <div key={fact.label}>
                   <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                     {fact.label}
@@ -158,11 +161,11 @@ const HeroSection: React.FC = () => {
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-md border border-border/80 bg-background/90 px-3 py-2 backdrop-blur-md">
                   <div>
                     <p className="text-xs font-semibold text-foreground">
-                      {PROFILE.name}
+                      {profile.name}
                     </p>
                     <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
                       <MapPin className="h-3 w-3 text-primary" />
-                      Thailand · CS Graduate (2025)
+                      {ui.hero.portraitSubtitle}
                     </p>
                   </div>
                   <Badge variant="accent" className="font-mono text-[10px]">
@@ -172,10 +175,10 @@ const HeroSection: React.FC = () => {
               </div>
               <CardContent className="p-4">
                 <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Core Stack
+                  {ui.hero.coreStackLabel}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {PROFILE.coreStack.map((tech) => (
+                  {profile.coreStack.map((tech) => (
                     <Badge
                       key={tech}
                       variant="secondary"

@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Github,
   Layers,
   Lock,
   QrCode,
+  Terminal,
   UserCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -28,17 +31,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLanguage } from "@/context/LanguageContext";
 import {
-  FEATURED_PROJECT,
-  PROJECTS,
-  PUBLIC_DEMOS,
+  getPortfolioContent,
   type ProjectCategory,
   type ProjectItem,
-  type ProjectStatus,
+  type ProjectStatusKey,
 } from "@/data/portfolio";
 
-function getStatusVariant(status: ProjectStatus) {
-  if (status === "Live Demo · Open Source" || status === "Completed") {
+function getStatusVariant(statusKey: ProjectStatusKey) {
+  if (statusKey === "live" || statusKey === "completed") {
     return "statusLive" as const;
   }
   return "statusActive" as const;
@@ -59,35 +61,60 @@ const ArchitectureStrip: React.FC<{ nodes: string[] }> = ({ nodes }) => (
 );
 
 const ProjectsSection: React.FC = () => {
+  const { lang } = useLanguage();
+  const { ui, featuredProject, projects, publicDemos } =
+    getPortfolioContent(lang);
+
   const [category, setCategory] = useState<ProjectCategory>("all");
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null
   );
+  const [copiedStepIdx, setCopiedStepIdx] = useState<number | null>(null);
   const [qrModal, setQrModal] = useState<{
     title: string;
     image: string;
     caption?: string;
     githubUrl?: string;
   } | null>(null);
+  const [gifModal, setGifModal] = useState<{
+    title: string;
+    gif: string;
+    liveUrl?: string;
+    githubUrl?: string;
+  } | null>(null);
+
+  const allProjects: ProjectItem[] = [featuredProject, ...projects];
+  const selectedProject = selectedProjectId
+    ? allProjects.find((p) => p.id === selectedProjectId) || null
+    : null;
 
   const filteredProjects =
     category === "all"
-      ? PROJECTS
-      : PROJECTS.filter((project) => project.category === category);
+      ? projects
+      : projects.filter((project) => project.category === category);
+
+  const handleCopyStep = async (code: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedStepIdx(idx);
+      setTimeout(() => setCopiedStepIdx(null), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   return (
     <section id="projects" className="border-b border-border py-16 md:py-24">
       <div className="container">
         <div className="mb-10 space-y-2">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-            Projects
+            {ui.projects.eyebrow}
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Selected Case Studies
+            {ui.projects.heading}
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Curated full-stack, backend API, and AI engineering projects focused
-            on business outcomes, clean architecture, and automated verification.
+            {ui.projects.description}
           </p>
         </div>
 
@@ -96,39 +123,39 @@ const ProjectsSection: React.FC = () => {
           <CardHeader className="space-y-3 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="accent">Flagship Case Study</Badge>
-                <Badge variant={getStatusVariant(FEATURED_PROJECT.status)}>
-                  {FEATURED_PROJECT.status}
+                <Badge variant="accent">{ui.projects.flagshipBadge}</Badge>
+                <Badge variant={getStatusVariant(featuredProject.statusKey)}>
+                  {featuredProject.statusLabel}
                 </Badge>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                   <UserCheck className="h-3.5 w-3.5 text-primary" />
-                  {FEATURED_PROJECT.role}
+                  {featuredProject.role}
                 </span>
               </div>
-              {FEATURED_PROJECT.isInternal && (
+              {featuredProject.isInternal && (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <Lock className="h-3.5 w-3.5" />
-                  Enterprise Overview
+                  {ui.projects.enterpriseOverview}
                 </span>
               )}
             </div>
 
             <div>
               <CardTitle className="text-2xl sm:text-3xl">
-                {FEATURED_PROJECT.title}
+                {featuredProject.title}
               </CardTitle>
               <CardDescription className="mt-2 max-w-3xl text-sm sm:text-base">
-                {FEATURED_PROJECT.summary}
+                {featuredProject.summary}
               </CardDescription>
             </div>
           </CardHeader>
 
           <CardContent className="space-y-5">
-            <ArchitectureStrip nodes={FEATURED_PROJECT.architectureFlow} />
+            <ArchitectureStrip nodes={featuredProject.architectureFlow} />
 
             {/* Key Metrics */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {FEATURED_PROJECT.metrics.map((metric) => (
+              {featuredProject.metrics.map((metric) => (
                 <div
                   key={metric.label}
                   className="rounded-lg border border-border bg-muted/50 p-3.5"
@@ -145,7 +172,7 @@ const ProjectsSection: React.FC = () => {
 
             {/* Concise Business Impact */}
             <ul className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-              {FEATURED_PROJECT.impact.map((item, index) => (
+              {featuredProject.impact.map((item, index) => (
                 <li key={index} className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span>{item}</span>
@@ -155,7 +182,7 @@ const ProjectsSection: React.FC = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <div className="flex flex-wrap gap-1.5">
-                {FEATURED_PROJECT.tags.slice(0, 7).map((tag) => (
+                {featuredProject.tags.slice(0, 7).map((tag) => (
                   <Badge
                     key={tag}
                     variant="secondary"
@@ -166,14 +193,30 @@ const ProjectsSection: React.FC = () => {
                 ))}
               </div>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedProject(FEATURED_PROJECT)}
-              >
-                View Full Case Study
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {featuredProject.liveUrl && (
+                  <Button asChild size="sm">
+                    <a
+                      href={featuredProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {ui.projects.modal.openLiveDemo}
+                    </a>
+                  </Button>
+                )}
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedProjectId(featuredProject.id)}
+                >
+                  <Terminal className="h-3.5 w-3.5 text-primary" />
+                  {ui.projects.viewFullCaseStudy}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -185,40 +228,47 @@ const ProjectsSection: React.FC = () => {
             onValueChange={(value) => setCategory(value as ProjectCategory)}
           >
             <TabsList className="h-auto flex-wrap">
-              <TabsTrigger value="all">All ({PROJECTS.length})</TabsTrigger>
-              <TabsTrigger value="fullstack">Full-Stack</TabsTrigger>
-              <TabsTrigger value="backend">Backend &amp; API</TabsTrigger>
-              <TabsTrigger value="ai">AI &amp; Eval</TabsTrigger>
+              <TabsTrigger value="all">
+                {ui.projects.tabs.all} ({projects.length})
+              </TabsTrigger>
+              <TabsTrigger value="fullstack">
+                {ui.projects.tabs.fullstack}
+              </TabsTrigger>
+              <TabsTrigger value="backend">
+                {ui.projects.tabs.backend}
+              </TabsTrigger>
+              <TabsTrigger value="ai">{ui.projects.tabs.ai}</TabsTrigger>
+              <TabsTrigger value="cv">{ui.projects.tabs.cv}</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
 
-        {/* Clean 2x2 Curated Project Grid */}
-        <div className="grid gap-5 md:grid-cols-2">
+        {/* Clean 3-Column Project Grid */}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project) => (
             <Card
               key={project.id}
               className="flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
             >
-              <CardHeader className="space-y-3 pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant={getStatusVariant(project.status)}>
-                    {project.status}
+              <CardHeader className="space-y-2.5 p-5 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant={getStatusVariant(project.statusKey)}>
+                    {project.statusLabel}
                   </Badge>
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="text-[11px] font-medium text-muted-foreground">
                     {project.role}
                   </span>
                 </div>
 
                 <div>
-                  <CardTitle className="text-xl">{project.title}</CardTitle>
-                  <CardDescription className="mt-1.5">
+                  <CardTitle className="text-lg">{project.title}</CardTitle>
+                  <CardDescription className="mt-1.5 text-xs sm:text-sm">
                     {project.summary}
                   </CardDescription>
                 </div>
               </CardHeader>
 
-              <CardContent className="flex-1 space-y-4">
+              <CardContent className="flex-1 space-y-3.5 p-5 pt-0">
                 <ArchitectureStrip nodes={project.architectureFlow} />
 
                 {/* 2 Headline Impact Metrics */}
@@ -260,15 +310,15 @@ const ProjectsSection: React.FC = () => {
                 </div>
               </CardContent>
 
-              <CardFooter className="gap-2 border-t border-border pt-4">
+              <CardFooter className="gap-2 border-t border-border p-4">
                 <Button
                   variant="outline"
                   size="sm"
                   className="flex-1"
-                  onClick={() => setSelectedProject(project)}
+                  onClick={() => setSelectedProjectId(project.id)}
                 >
-                  View Case Study
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <Terminal className="h-3.5 w-3.5 text-primary" />
+                  {ui.projects.viewCaseStudy}
                 </Button>
 
                 {project.qrImage && (
@@ -284,7 +334,7 @@ const ProjectsSection: React.FC = () => {
                     }
                   >
                     <QrCode className="h-3.5 w-3.5" />
-                    Try Bot
+                    {ui.projects.tryBot}
                   </Button>
                 )}
 
@@ -296,7 +346,7 @@ const ProjectsSection: React.FC = () => {
                       rel="noopener noreferrer"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
-                      Live
+                      {ui.projects.live}
                     </a>
                   </Button>
                 )}
@@ -323,19 +373,19 @@ const ProjectsSection: React.FC = () => {
           <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-                Public Proof
+                {ui.projects.publicProof.eyebrow}
               </p>
               <h3 className="text-lg font-bold text-foreground">
-                Live Deployed Demos &amp; Open-Source Code
+                {ui.projects.publicProof.heading}
               </h3>
             </div>
             <p className="text-xs text-muted-foreground">
-              Click to inspect live deployments and public GitHub repositories
+              {ui.projects.publicProof.subtitle}
             </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {PUBLIC_DEMOS.map((demo) => (
+            {publicDemos.map((demo) => (
               <Card
                 key={demo.id}
                 className="flex flex-col justify-between bg-card transition-colors hover:border-primary/40"
@@ -359,7 +409,7 @@ const ProjectsSection: React.FC = () => {
                     ))}
                   </div>
                 </CardContent>
-                <CardFooter className="gap-2 border-t border-border p-3">
+                <CardFooter className="gap-1.5 border-t border-border p-3">
                   {demo.qrImage ? (
                     <Button
                       size="sm"
@@ -375,7 +425,24 @@ const ProjectsSection: React.FC = () => {
                       }
                     >
                       <QrCode className="h-3 w-3" />
-                      Scan QR
+                      {ui.projects.scanQr}
+                    </Button>
+                  ) : demo.previewGif ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 flex-1 text-xs"
+                      onClick={() =>
+                        setGifModal({
+                          title: demo.title,
+                          gif: demo.previewGif!,
+                          liveUrl: demo.liveUrl,
+                          githubUrl: demo.githubUrl,
+                        })
+                      }
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      {ui.projects.demo}
                     </Button>
                   ) : (
                     demo.liveUrl && (
@@ -391,19 +458,24 @@ const ProjectsSection: React.FC = () => {
                           rel="noopener noreferrer"
                         >
                           <ExternalLink className="h-3 w-3" />
-                          Demo
+                          {ui.projects.demo}
                         </a>
                       </Button>
                     )
                   )}
-                  <Button asChild size="sm" variant="ghost" className="h-7 flex-1 text-xs">
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 flex-1 text-xs"
+                  >
                     <a
                       href={demo.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       <Github className="h-3 w-3" />
-                      Code
+                      {ui.projects.code}
                     </a>
                   </Button>
                 </CardFooter>
@@ -413,25 +485,26 @@ const ProjectsSection: React.FC = () => {
         </div>
 
         <p className="mt-5 text-xs text-muted-foreground">
-          Note: Company projects are presented at an architectural overview
-          level only — no proprietary source code, credentials, or client data
-          is disclosed.
+          {ui.projects.privacyNote}
         </p>
       </div>
 
-      {/* Case Study Detail Modal (shadcn/ui Dialog) */}
+      {/* Case Study & How-to-Run Detail Modal (shadcn/ui Dialog) */}
       <Dialog
         open={Boolean(selectedProject)}
         onOpenChange={(open) => {
-          if (!open) setSelectedProject(null);
+          if (!open) {
+            setSelectedProjectId(null);
+            setCopiedStepIdx(null);
+          }
         }}
       >
         {selectedProject && (
           <DialogContent>
             <DialogHeader>
               <div className="mb-1 flex flex-wrap items-center gap-2">
-                <Badge variant={getStatusVariant(selectedProject.status)}>
-                  {selectedProject.status}
+                <Badge variant={getStatusVariant(selectedProject.statusKey)}>
+                  {selectedProject.statusLabel}
                 </Badge>
                 <Badge variant="outline" className="font-mono text-xs">
                   {selectedProject.role}
@@ -442,6 +515,16 @@ const ProjectsSection: React.FC = () => {
             </DialogHeader>
 
             <div className="space-y-5">
+              {selectedProject.previewGif && (
+                <div className="overflow-hidden rounded-lg border border-border bg-muted">
+                  <img
+                    src={selectedProject.previewGif}
+                    alt={`${selectedProject.title} demo preview`}
+                    className="max-h-72 w-full object-contain bg-zinc-950"
+                  />
+                </div>
+              )}
+
               <ArchitectureStrip nodes={selectedProject.architectureFlow} />
 
               {/* Metrics */}
@@ -464,7 +547,7 @@ const ProjectsSection: React.FC = () => {
               {/* Problem */}
               <div>
                 <h4 className="mb-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Problem Context
+                  {ui.projects.modal.problemHeading}
                 </h4>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {selectedProject.problem}
@@ -474,7 +557,7 @@ const ProjectsSection: React.FC = () => {
               {/* Solution */}
               <div>
                 <h4 className="mb-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Architecture &amp; Implementation
+                  {ui.projects.modal.solutionHeading}
                 </h4>
                 <ul className="space-y-1.5 text-sm leading-relaxed text-muted-foreground">
                   {selectedProject.solution.map((step, i) => (
@@ -489,7 +572,7 @@ const ProjectsSection: React.FC = () => {
               {/* Quantified Impact */}
               <div>
                 <h4 className="mb-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Key Results &amp; Impact
+                  {ui.projects.modal.impactHeading}
                 </h4>
                 <ul className="space-y-1.5 text-sm leading-relaxed text-muted-foreground">
                   {selectedProject.impact.map((item, i) => (
@@ -499,6 +582,73 @@ const ProjectsSection: React.FC = () => {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              {/* How to Run (Clean Step-by-Step Code Cards) */}
+              <div className="space-y-3.5">
+                <h4 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Terminal className="h-3.5 w-3.5" />
+                  {ui.projects.modal.howToRunHeading}
+                </h4>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {ui.projects.modal.prerequisitesLabel}:
+                  </span>
+                  {selectedProject.howToRun.prerequisites.map((req) => (
+                    <Badge
+                      key={req}
+                      variant="secondary"
+                      className="text-[11px] font-normal"
+                    >
+                      {req}
+                    </Badge>
+                  ))}
+                </div>
+
+                <div className="space-y-3">
+                  {selectedProject.howToRun.steps.map((step, idx) => (
+                    <div key={step.label} className="space-y-1.5">
+                      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        <span>{step.label}:</span>
+                      </p>
+                      <div className="overflow-hidden rounded-lg border border-border bg-muted/40">
+                        <div className="flex items-center justify-between border-b border-border bg-muted/70 px-3 py-1.5">
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {step.shell}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyStep(step.code, idx)}
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+                            aria-label={`Copy ${step.shell} command`}
+                          >
+                            {copiedStepIdx === idx ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-primary" />
+                                <span className="text-primary">
+                                  {ui.projects.modal.copiedCommands}
+                                </span>
+                              </>
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                        <pre className="overflow-x-auto bg-card/70 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-foreground">
+                          <code>{step.code}</code>
+                        </pre>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {selectedProject.howToRun.note && (
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {selectedProject.howToRun.note}
+                  </p>
+                )}
               </div>
 
               {/* Live LINE OA QR Preview inside Case Study */}
@@ -513,11 +663,10 @@ const ProjectsSection: React.FC = () => {
                   </div>
                   <div className="space-y-1 text-center sm:text-left">
                     <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                      Try Live on LINE OA
+                      {ui.projects.modal.tryLiveLine}
                     </p>
                     <p className="text-sm leading-relaxed text-muted-foreground">
-                      {selectedProject.qrCaption ||
-                        "Scan this QR code with the LINE app to test the live bot."}
+                      {selectedProject.qrCaption}
                     </p>
                   </div>
                 </div>
@@ -526,7 +675,7 @@ const ProjectsSection: React.FC = () => {
               {/* Full Tech Stack */}
               <div>
                 <h4 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Technologies Used
+                  {ui.projects.modal.techHeading}
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {selectedProject.tags.map((tag) => (
@@ -552,7 +701,7 @@ const ProjectsSection: React.FC = () => {
                       rel="noopener noreferrer"
                     >
                       <Github className="h-4 w-4" />
-                      View Source on GitHub
+                      {ui.projects.modal.viewSource}
                     </a>
                   </Button>
                 )}
@@ -564,7 +713,7 @@ const ProjectsSection: React.FC = () => {
                       rel="noopener noreferrer"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      Open Live Demo
+                      {ui.projects.modal.openLiveDemo}
                     </a>
                   </Button>
                 )}
@@ -573,6 +722,7 @@ const ProjectsSection: React.FC = () => {
           </DialogContent>
         )}
       </Dialog>
+
       {/* Dedicated LINE OA QR Code Modal */}
       <Dialog
         open={Boolean(qrModal)}
@@ -585,8 +735,7 @@ const ProjectsSection: React.FC = () => {
             <DialogHeader className="pr-0 text-center">
               <DialogTitle className="text-center">{qrModal.title}</DialogTitle>
               <DialogDescription className="text-center">
-                {qrModal.caption ||
-                  "Scan with the LINE app to try the live bot."}
+                {qrModal.caption}
               </DialogDescription>
             </DialogHeader>
             <div className="mx-auto my-2 rounded-lg border border-border bg-white p-4 shadow-sm">
@@ -605,11 +754,59 @@ const ProjectsSection: React.FC = () => {
                     rel="noopener noreferrer"
                   >
                     <Github className="h-4 w-4" />
-                    View Source on GitHub
+                    {ui.projects.modal.viewSource}
                   </a>
                 </Button>
               </DialogFooter>
             )}
+          </DialogContent>
+        )}
+      </Dialog>
+      {/* Preview GIF Modal for Public Demos */}
+      <Dialog
+        open={Boolean(gifModal)}
+        onOpenChange={(open) => {
+          if (!open) setGifModal(null);
+        }}
+      >
+        {gifModal && (
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{gifModal.title}</DialogTitle>
+            </DialogHeader>
+            <div className="overflow-hidden rounded-lg border border-border bg-zinc-950">
+              <img
+                src={gifModal.gif}
+                alt={`${gifModal.title} animated preview`}
+                className="max-h-[60vh] w-full object-contain"
+              />
+            </div>
+            <DialogFooter className="border-t border-border pt-4">
+              {gifModal.githubUrl && (
+                <Button asChild variant="outline">
+                  <a
+                    href={gifModal.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Github className="h-4 w-4" />
+                    {ui.projects.modal.viewSource}
+                  </a>
+                </Button>
+              )}
+              {gifModal.liveUrl && (
+                <Button asChild>
+                  <a
+                    href={gifModal.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    {ui.projects.modal.openLiveDemo}
+                  </a>
+                </Button>
+              )}
+            </DialogFooter>
           </DialogContent>
         )}
       </Dialog>

@@ -2,24 +2,28 @@ import React from "react";
 import { Briefcase, Calendar, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EXPERIENCES } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
+import { getPortfolioContent } from "@/data/portfolio";
 
 const ExperienceSection: React.FC = () => {
+  const { lang } = useLanguage();
+  const { ui, experiences } = getPortfolioContent(lang);
+
   return (
     <section id="experience" className="border-b border-border py-16 md:py-24">
       <div className="container">
         <div className="mb-10 space-y-2">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-            Experience
+            {ui.experience.eyebrow}
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Work Experience
+            {ui.experience.heading}
           </h2>
         </div>
 
         <div className="relative ml-2 border-l-2 border-border pl-6 sm:pl-8">
           <div className="space-y-8">
-            {EXPERIENCES.map((exp) => (
+            {experiences.map((exp) => (
               <div key={exp.id} className="relative">
                 {/* Timeline dot */}
                 <span

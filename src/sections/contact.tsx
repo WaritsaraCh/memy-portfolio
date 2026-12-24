@@ -10,18 +10,21 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PROFILE } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
+import { getPortfolioContent } from "@/data/portfolio";
 
 const ContactSection: React.FC = () => {
+  const { lang } = useLanguage();
+  const { ui, profile } = getPortfolioContent(lang);
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
+      await navigator.clipboard.writeText(profile.email);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
+      window.location.href = `mailto:${profile.email}`;
     }
   };
 
@@ -31,22 +34,20 @@ const ContactSection: React.FC = () => {
         <Card className="overflow-hidden border-primary/25 bg-card">
           <CardContent className="px-6 py-12 text-center sm:px-12 md:py-16">
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-              Contact
+              {ui.contact.eyebrow}
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Let&apos;s Discuss How I Can Contribute to Your Team
+              {ui.contact.heading}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              I&apos;m actively seeking Junior Full-Stack Developer and Backend
-              Engineer roles. Reach out directly via email or LinkedIn — I
-              respond promptly.
+              {ui.contact.description}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button asChild size="lg">
-                <a href={`mailto:${PROFILE.email}`}>
+                <a href={`mailto:${profile.email}`}>
                   <Mail className="h-4 w-4" />
-                  {PROFILE.email}
+                  {profile.email}
                 </a>
               </Button>
 
@@ -54,19 +55,19 @@ const ContactSection: React.FC = () => {
                 {copied ? (
                   <>
                     <Check className="h-4 w-4 text-primary" />
-                    Copied!
+                    {ui.contact.copied}
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    Copy Email
+                    {ui.contact.copyEmail}
                   </>
                 )}
               </Button>
 
               <Button asChild variant="secondary" size="lg">
                 <a
-                  href={PROFILE.linkedin}
+                  href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -77,7 +78,7 @@ const ContactSection: React.FC = () => {
 
               <Button asChild variant="secondary" size="lg">
                 <a
-                  href={PROFILE.github}
+                  href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -93,13 +94,13 @@ const ContactSection: React.FC = () => {
                 className="print:hidden"
               >
                 <FileText className="h-4 w-4" />
-                Save Resume PDF
+                {ui.contact.saveResumePdf}
               </Button>
             </div>
 
             <div className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
               <MapPin className="h-3.5 w-3.5 text-primary" />
-              <span>{PROFILE.location}</span>
+              <span>{profile.location}</span>
             </div>
           </CardContent>
         </Card>

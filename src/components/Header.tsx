@@ -1,24 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PROFILE } from "@/data/portfolio";
-
-const NAV_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#skills", label: "Skills" },
-  { href: "#education", label: "Education" },
-  { href: "#contact", label: "Contact" },
-];
+import { useLanguage } from "@/context/LanguageContext";
+import { getPortfolioContent } from "@/data/portfolio";
 
 interface HeaderProps {
   snowControl?: React.ReactNode;
 }
 
 const Header: React.FC<HeaderProps> = ({ snowControl }) => {
+  const { lang, setLang } = useLanguage();
+  const { ui, profile } = getPortfolioContent(lang);
+
   const [isDark, setIsDark] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navLinks = [
+    { href: "#about", label: ui.nav.about },
+    { href: "#projects", label: ui.nav.projects },
+    { href: "#experience", label: ui.nav.experience },
+    { href: "#skills", label: ui.nav.skills },
+    { href: "#education", label: ui.nav.education },
+    { href: "#contact", label: ui.nav.contact },
+  ];
 
   useEffect(() => {
     const stored = localStorage.getItem("theme");
@@ -44,7 +48,7 @@ const Header: React.FC<HeaderProps> = ({ snowControl }) => {
           href="#top"
           className="text-lg font-bold tracking-tight text-foreground transition-colors hover:text-foreground/90"
         >
-          {PROFILE.brand}
+          {profile.brand}
           <span className="text-primary">.</span>
         </a>
 
@@ -52,7 +56,7 @@ const Header: React.FC<HeaderProps> = ({ snowControl }) => {
           aria-label="Primary navigation"
           className="hidden items-center gap-6 md:flex"
         >
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -64,6 +68,38 @@ const Header: React.FC<HeaderProps> = ({ snowControl }) => {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* EN / TH Language Switcher */}
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex items-center rounded-md border border-border bg-muted p-0.5 text-xs font-medium"
+          >
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              aria-pressed={lang === "en"}
+              className={`rounded px-2 py-1 font-mono transition-colors ${
+                lang === "en"
+                  ? "bg-card text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("th")}
+              aria-pressed={lang === "th"}
+              className={`rounded px-2 py-1 font-mono transition-colors ${
+                lang === "th"
+                  ? "bg-card text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              TH
+            </button>
+          </div>
+
           {snowControl}
 
           <Button
@@ -102,7 +138,7 @@ const Header: React.FC<HeaderProps> = ({ snowControl }) => {
             aria-label="Mobile navigation"
             className="container flex flex-col gap-1 py-3"
           >
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
